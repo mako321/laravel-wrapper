@@ -1,0 +1,25 @@
+services:
+  laravel-app:
+    image: ghcr.io/mako321/prz-api:latest
+    #platform: linux/x86_64
+    ports:
+      - "8080:80"
+    depends_on:
+      pgsql:
+        condition: service_healthy
+    volumes:
+      - ./.env:/app/.env
+
+  pgsql:
+    image: 'postgres:17'
+    environment:
+      POSTGRES_DB: '${DB_DATABASE}'
+      POSTGRES_USER: '${DB_USERNAME}'
+      POSTGRES_PASSWORD: '${DB_PASSWORD}'
+    volumes:
+      - ./data/db:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${DB_USERNAME} -d ${DB_DATABASE}" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
